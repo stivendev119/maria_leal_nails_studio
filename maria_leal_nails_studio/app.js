@@ -1,0 +1,10 @@
+const cfg=window.APP_CONFIG||{};const ready=cfg.SUPABASE_URL?.startsWith("https://")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith("PEGA_");const client=ready?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+document.getElementById("year").textContent=new Date().getFullYear();
+["bookingTop","bookingHero","bookingContact"].forEach(id=>{const a=document.getElementById(id);a.href=`https://wa.me/${cfg.WHATSAPP_NUMBER||"573104710120"}?text=${encodeURIComponent("Hola, quiero información para reservar una cita en Maria Leal Nails Studio.")}`;a.target="_blank";a.rel="noopener"});
+async function loadPublic(){if(!client)return;const [services,photos,promos]=await Promise.all([client.from("services").select("*").eq("active",true).order("created_at",{ascending:false}),client.from("photos").select("*").order("created_at",{ascending:false}),client.from("promotions").select("*").eq("active",true).order("created_at",{ascending:false})]);
+if(!services.error)document.getElementById("servicesList").innerHTML=services.data.map(s=>`<article class="service-card"><h3>${esc(s.name)}</h3><p>${esc(s.description||"")}</p><div class="price">${money(s.price_cop)}</div></article>`).join("")||"<p>Aún no hay servicios publicados.</p>";
+if(!photos.error)document.getElementById("galleryList").innerHTML=photos.data.map(p=>`<figure><img loading="lazy" src="${client.storage.from(cfg.STORAGE_BUCKET).getPublicUrl(p.storage_path).data.publicUrl}" alt="${esc(p.title)}"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")||"<p>Aún no hay fotografías publicadas.</p>";
+if(!promos.error)document.getElementById("promosList").innerHTML=promos.data.map(p=>`<article class="promo-card"><h3>${esc(p.title)}</h3><p>${esc(p.description||"")}</p></article>`).join("")||"<p>Consulta nuestras próximas promociones.</p>";
+}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function money(n){return new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n||0)}
+loadPublic();
