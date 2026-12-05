@@ -1,0 +1,5 @@
+# Static HTML/CSS/JS site (no framework, no package manager, no build step).
+# The site files live in the maria_leal_nails_studio/ subfolder.
+[build]
+  publish = "maria_leal_nails_studio"
+  command = ""
